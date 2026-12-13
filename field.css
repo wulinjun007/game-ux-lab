@@ -51,5 +51,19 @@
 .answer{display:grid;grid-template-columns:repeat(5,1fr);min-width:49%;font-size:14px}
 .answer b{font-size:18px;width:100%;line-height:46px;margin-top:6px}
 @media(max-width:900px){.frame{display:block}.answer{margin-top:16px}}
-@media(max-width:600px){.exercise>div{display:grid}.answer{font-size:13px;display:block}.answer span{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:3px 0}.answer b{margin:0;line-height:26px;width:44px;font-size:15px}}
+@media(max-width:600px){.exercise>div{display:grid}}@media all{.answer{font-size:13px;display:block}.answer span{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:3px 0}.answer b{margin:0;line-height:26px;width:44px;font-size:15px}}
 
+.still{display:flex;justify-content:center;align-items:center;aspect-ratio:1.83;background:#132039;border-radius:18px;margin-bottom:18px;color:#fff;overflow:hidden}
+.cast{gap:2%}.cast div{width:28%;text-align:center;border-radius:10px;overflow:hidden;background:#253451;padding-bottom:6px}.cast small{color:white}.cast .face{aspect-ratio:1;margin-bottom:3px}
+.notice,.purchase{flex-direction:column;gap:8px;letter-spacing:.01em}
+.notice div,.purchase div{font-size:clamp(21px,1.8vw,28px);font-weight:600}
+.notice{background:#442217}.notice b{display:inline-block;background:#e33730;color:white;font-size:18px;line-height:26px;width:26px;text-align:center;border-radius:50%;vertical-align:3px}
+.notice span{color:#f5dbce}.notice strong{color:#ffd288}.purchase{background:#163937}
+.purchase small{color:#d1ece8}.purchase span{color:#83e3c6}.labcard .still span{font-size:16px;color:inherit}
+.labcard:hover .still{filter:brightness(1.11)}.still{transition:filter .2s}
+.wrap .preview{margin-top:34px}.preview b{font-weight:500}
+@media(min-width:761px) and (max-width:1000px){.still{aspect-ratio:1.45}.cast small{font-size:11px}.pitch .actions{flex-wrap:wrap}.answer{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:760px){.still{max-height:260px}.cast div{max-width:175px}.watch{padding:6px 0}.preview span{margin-bottom:8px}.wrap .preview{padding-bottom:0}}
+@media(max-width:360px){.pitch .actions{gap:8px;font-size:13px}.pitch .pill{padding:10px 11px}.brand{font-size:15px}.barend{gap:9px}.demo .team b{font-size:12px}.demo .team div{padding-inline:0}}
+@media(prefers-reduced-motion:reduce){.labcard:hover .still{filter:none}}
+.frame .answer{min-width:38%;font-size:15px}.answer span{gap:8px;text-align:left}.answer b{text-align:center;flex-shrink:0}@media(max-width:450px){.frame .answer{font-size:13px}}

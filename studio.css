@@ -1,5 +1,5 @@
 nav{gap:clamp(14px,1.8vw,28px)}
-:focus-visible{outline:3px solid #0071e3;outline-offset:3px}
+:is(a,button,summary,select,input,video):focus-visible{outline:3px solid #0071e3;outline-offset:3px}
 #projects,button,a{scroll-margin-top:84px}
 .export,.preview,.track,.prooflinks,.switch,.chain,.frame,.answer,.rail{display:flex;align-items:center}
 .preview,.export,.frame{justify-content:space-between;gap:18px}

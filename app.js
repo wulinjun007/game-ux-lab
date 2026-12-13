@@ -25,7 +25,12 @@ function movie(id){
  <details><summary>看文字步骤</summary><p id="text-${id}">${script}</p></details>
  <a href="media/${id}.mp4" download>下载短片 ↓</a></figure>`
 }
-function cards(){return '<div class="cards">'+arr(labs,([id,t,q,n,k])=>`<a class="labcard" href="#${id}"><img src="media/${id}.webp" width="1120" height="700" alt=""><small>${cs[n-1].id}　·　${k}</small><h3>${t} ${arrow}</h3><p>${q}</p></a>`)+'</div>'}
+function moment(id){
+ if(id==='room')return '<div class="still cast" aria-hidden="true">'+arr(['A','B','C'],x=>'<div>'+face(x)+'<small>'+x+(x==='A'?'　队长':'　队员')+'</small></div>')+'</div>'
+ if(id==='dot')return '<div class="still notice" aria-hidden="true"><div>活动中心 <b>1</b></div><span>赛季公告　　已读</span><span>登录奖励　　<strong>待领取</strong></span></div>'
+ return '<div class="still purchase" aria-hidden="true"><small>星海涂装　/　订单 001</small><div>付款已确认</div><span>物品发放中</span></div>'
+}
+function cards(){return '<div class="cards">'+arr(labs,([id,t,q,n,k])=>`<a class="labcard" href="#${id}">${moment(id)}<small>${cs[n-1].id}　·　${k}</small><h3>${t} ${arrow}</h3><p>${q}</p></a>`)+'</div>'}
 function films(){return page('<div class="reading">'+head('看一遍，再动手','三段短片都录自交互实验室。金色边框标出下一次操作。')+arr(labs,([id,t,,n])=>movie(id)+'<div class="section"><a class="pill" href="#'+id+'">试试'+t+'</a>'+link(cs[n-1],'读配套案例 ›')+'</div>')+'</div>')}
 function head(h,txt){return '<div class="heading"><h1>'+h+'</h1><p>'+txt+'</p></div>'}
 function page(x){return '<div class="wrap page">'+x+'</div>'}
@@ -56,13 +61,13 @@ function lesson(c){
  const line=(k,t=k)=>'<h3>'+t+'</h3><p>'+d[k]+'</p>'
  return page(`<div class="reading"><a href="#courses">‹ 课程目录</a><div class="heading"><strong>${c.id}　·　${label(c)}　·　${c.min} 分钟</strong><h1>${c.title}</h1><p>${d.课程标题}</p></div>
  ${trail(i)}
- <div class="intro"><b>本课交付　${c.output}</b><p>${d.学习目标}</p><small>预备知识　${d.前置知识.replace(/C\d\d/g,m=>link(cs[+m.slice(1)-1],m))}</small></div>
- ${block('从工作场景出发',line('真实工作场景','项目任务')+line('用户问题','设计难点')+line('核心概念'))}
- ${block('案例拆解',line('案例','教学案例')+line('错误案例','容易踩的坑')+'<h3>设计示例</h3><p>'+c.sample+'</p><h3>设计流程</h3><ol>'+arr(d.设计流程.split('→'),x=>'<li>'+x+'</li>')+'</ol>'+(lab?'<a class="pill" href="#'+lab[0]+'">进入'+lab[1]+'演练 →</a>':''))}
+ <div class="intro"><b>这节课要交　${c.output}</b><p>${d.学习目标}</p><small>预备知识　${d.前置知识.replace(/C\d\d/g,m=>link(cs[+m.slice(1)-1],m))}</small></div>
+ ${block('这次要解决什么',line('真实工作场景','项目任务')+line('用户问题','设计难点')+line('核心概念'))}
+ ${block('案例拆解',line('案例','教学案例')+line('错误案例','哪里容易出错')+'<h3>设计示例</h3><p>'+c.sample+'</p><h3>设计流程</h3><ol>'+arr(d.设计流程.split('→'),x=>'<li>'+x+'</li>')+'</ol>'+(lab?'<a class="pill" href="#'+lab[0]+'">进入'+lab[1]+'演练 →</a>':''))}
  ${lab?movie(lab[0]):''}
  ${i===4?'<details class="sheet"><summary>课前阅读 · 12 条房间规则</summary>'+library.rules+'</details>':''}
  ${block('动手练习',line('练习')+line('作业')+template(c)+line('评分标准','评分标准 · 100 分')+'<p class="note">按每项权重的 0%、40%、70%、100% 计分，分别对应缺失、局部说明、主流程可执行、边界完整。关键缺陷使总分最高为 59 分，70 分达标。</p>')}
- ${block('交付前自查',arr(checks,(s,j)=>'<label><input type="checkbox" data-key="'+c.id+j+'" '+(get(c.id+j)?'checked':'')+'>'+s.replace(/[；。]/g,'')+'</label>')+line('课后任务'))}
+ ${block('交给开发前，逐项检查',arr(checks,(s,j)=>'<label><input type="checkbox" data-key="'+c.id+j+'" '+(get(c.id+j)?'checked':'')+'>'+s.replace(/[；。]/g,'')+'</label>')+line('课后任务'))}
  ${i===4?'<details class="sheet"><summary>参考答案 · 16 条转换和 13 条验收用例</summary>'+library.examples+library.usage+'</details>':''}
  ${block('延伸阅读',sources([...refs,...repos].filter(r=>r.c.includes(i)).slice(0,3))+'<button data-refs="'+i+'">查看本课全部资料 ›</button>')}
  <div class="section"><button id="finish" class="pill">${done(c)?'✓ 已完成 · 撤销':'标记已完成'}</button>${i<20?link(cs[i],'下一课 '+cs[i].id+' ›'):'<a href="#courses">返回目录 ›</a>'}</div></div>`)
@@ -99,7 +104,7 @@ function sim(id){
   reason=({edit:'模拟一次购买，观察订单和库存如何分别更新。',pending:'付款已提交，尚未收到确认。',sync:'订单结果未知。查询原订单后才能继续。',paid:'付款已确认，物品发放中。',match:'物品已到账，可在背包查看。',fail:'已确认未扣款，可以重新提交。'})[p]
   actions=({edit:button('pending','模拟购买'),pending:button('sync','响应超时')+button('paid','确认已付款'),sync:button('paid','查询结果 · 已付款')+button('fail','查询结果 · 未扣款'),paid:button('match','确认发货'),fail:button('pending','重新提交')})[p]||''
  }
- return page('<div class="reading"><a href="#lab">‹ 交互实验室</a>'+head(l[1],l[2])+'<div class="demo">'+view+'<p role="status">'+reason+'</p><div class="choices">'+actions+'</div></div><div class="section"><h3>操作记录</h3>'+button('reset','重新演练 ↻')+'</div><ol class="log">'+(arr(s.log,x=>'<li>'+x+'</li>')||'选择一个操作，查看规则如何改变界面。')+'</ol>'+(s.log.length?'<div class=export><button id=export>下载演练记录 ↓</button>'+(id==='room'?'<a href=#studio>查看评审流程 ›</a>':'')+'</div>':'')+link(cs[l[3]-1],'阅读配套专题 · '+l[4]+' ›')+'</div>')
+ return page('<div class="reading"><div class="export"><a href="#lab">‹ 交互实验室</a><a href="#films">看演示短片 ›</a></div>'+head(l[1],l[2])+'<div class="demo">'+view+'<p role="status">'+reason+'</p><div class="choices">'+actions+'</div></div><div class="section"><h3>操作记录</h3>'+button('reset','重新演练 ↻')+'</div><ol class="log">'+(arr(s.log,x=>'<li>'+x+'</li>')||'选择一个操作，查看规则如何改变界面。')+'</ol>'+(s.log.length?'<div class=export><button id=export>下载演练记录 ↓</button>'+(id==='room'?'<a href=#studio>查看评审流程 ›</a>':'')+'</div>':'')+link(cs[l[3]-1],'阅读配套专题 · '+l[4]+' ›')+'</div>')
 }
 function act(b){
  const s=state,k=b.dataset.event
@@ -115,7 +120,7 @@ function act(b){
   else if(k==='reject'){s.phase='edit';m='服务器繁忙，已同步到可编辑房间'}
   else s.phase=k==='start'?'pending':k
   s.lastAction=k
-  s.log.push(b.textContent+(m?'　'+m:'')+(route()==='room'?' ｜ 队长 '+(s.team[0]||'无')+' · 已准备 '+(s.ready.join('、')||'无')+' · '+phaseNames[s.phase]:''))
+  s.log.push(b.textContent+(m?'　'+m:'')+(route()==='room'?' ｜ 队长 '+(s.team[0]||'无')+' · 已准备 '+(s.ready.join('、')||'无')+' · '+phaseNames[s.phase]:' ｜ '+(route()==='dot'?'剩余提醒 '+(Number(s.news)+Number(s.gift)):({pending:'付款待确认',sync:'查询原订单',paid:'发放中',fail:'未扣款',match:'已到账'})[s.phase])))
  }
  main.innerHTML=sim(route())
  main.querySelector('.choices button:not(:disabled),[data-event=reset]')?.focus({preventScroll:true})
@@ -133,7 +138,7 @@ function render(){
  if(c)save('last',id)
  resume()
  if(isLab)reset()
- main.innerHTML=c?lesson(c):isLab?sim(id):id==='films'?films():id==='studio'?studio():id==='courses'?directory():id==='lab'?page(head('交互实验室','模拟一次设计评审。尝试不同操作，观察每条规则如何影响下一步。')+cards()+'<a class=watch href=#films>看三段操作短片 ›</a>'):id==='resources'?resources():id==='templates'?templates():home()
+ main.innerHTML=c?lesson(c):isLab?sim(id):id==='films'?films():id==='studio'?studio():id==='courses'?directory():id==='lab'?page(head('交互实验室','选一个场景，试试掉线、只看不领或付款超时。结束前可以下载操作记录。')+cards()+'<a class=watch href=#films>看三段操作短片 ›</a>'):id==='resources'?resources():id==='templates'?templates():home()
  document.title=(c?.title||titleMap[id]||labs.find(l=>l[0]===id)?.[1]||'游戏 UX 实战')+' · Game UX Lab'
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(c?'courses':isLab||id==='films'?'lab':id)))
  main.querySelectorAll('a[href^="https"]').forEach(a=>{a.target='_blank';a.rel='noopener'})
@@ -145,7 +150,7 @@ function search(){
  const workHits=q?research.filter(r=>[r.meta[0],r.flow,r.idea,'评审工作台'].join(' ').toLowerCase().includes(q)):[]
  const found=cs.filter(c=>JSON.stringify([c,questions[c.i-1],clips[labs.find(l=>l[3]===c.i)?.[0]]]).toLowerCase().includes(q))
  const extra=[...refs,...repos].filter(r=>[r.title,r.by,r.q].join(' ').toLowerCase().includes(q))
- const filmsHit=q&&('视频 短片 演示 录像 回放'.includes(q)||Object.values(clips).some(x=>x.join(' ').includes(q)))
+ const filmsHit=q&&('视频 短片 演示 录像 回放 组队演示 红点演示 商城演示'.includes(q)||Object.values(clips).some(x=>x.join(' ').includes(q)))
  $('#results').innerHTML=(filmsHit?'<a href="#films" class="row">看三段操作短片 ›</a>':'')+(found.length?rows(found):'')+(q&&extra.length?sources(extra):'')+arr(workHits,r=>'<a class="row" href="#studio" data-index="'+research.indexOf(r)+'">'+r.meta[0]+' · '+r.flow+'</a>')||'<p>暂时没有找到，试试「组队」或「商城」。</p>'
 }
 $('#find').onclick=()=>{modal.showModal();$('dialog input').value='';search();$('dialog input').focus()}

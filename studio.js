@@ -142,7 +142,7 @@ const paths=[['input','draft','review','pass'],['input','draft','timeout','revie
 let pathId=0,pos=0,selected=0
 function walk(){
  const path=paths[pathId],now=path[pos],v=steps[now]
- return '<div class="switch">'+arr(['正常执行','模型超时','人工退回'],(t,j)=>'<button data-path="'+j+'" aria-pressed="'+(j===pathId)+'">'+t+'</button>')+'</div><ol class="track">'+arr(path,(k,j)=>'<li class="'+(j<=pos?'reached':'')+'"><button data-step="'+j+'" '+(j===pos?'aria-current="step"':'')+'><i>'+(j<pos?'✓':j+1)+'</i>'+steps[k][0]+'</button></li>')+'</ol><div class="frame" aria-live="polite"><div><small>步骤 '+(pos+1)+' / '+path.length+'　·　草稿生成 '+(pos?1:0)+' 次</small><h2>'+v[1]+'</h2><p>'+v[2]+'</p></div><div class="answer">'+arr(['重连需准备','接任即开局','未决可重发','旧版可覆盖','B 接任'],(k,j)=>'<span>'+k+'<b>'+(pos===0?'–':(pos<path.indexOf('review')?'01001':'10001')[j]==='1'?'是':'否')+'</b></span>')+'</div></div><div class="export"><button id="prev" '+(!pos?'disabled':'')+'>‹ 上一步</button><button class="pill" id="next">'+(pos===path.length-1?'从头演练 ↻':'下一步　→')+'</button></div>'
+ return '<div class="switch">'+arr(['正常执行','模型超时','人工退回'],(t,j)=>'<button data-path="'+j+'" aria-pressed="'+(j===pathId)+'">'+t+'</button>')+'</div><ol class="track">'+arr(path,(k,j)=>'<li class="'+(j<=pos?'reached':'')+'"><button data-step="'+j+'" '+(j===pos?'aria-current="step"':'')+'><i>'+(j<pos?'✓':j+1)+'</i>'+steps[k][0]+'</button></li>')+'</ol><div class="frame" aria-live="polite"><div><small>步骤 '+(pos+1)+' / '+path.length+'　·　草稿生成 '+(pos?1:0)+' 次</small><h2>'+v[1]+'</h2><p>'+v[2]+'</p></div><div class="answer">'+arr(['A 重连后需要重新准备','B 接任就能立即开局','超时未确认可以重新发起','旧版本能覆盖新版本','A 离开后由 B 接任'],(k,j)=>'<span>'+k+'<b>'+(pos===0?'–':(pos<path.indexOf('review')?'01001':'10001')[j]==='1'?'是':'否')+'</b></span>')+'</div></div><div class="export"><button id="prev" '+(!pos?'disabled':'')+'>‹ 上一步</button><button class="pill" id="next">'+(pos===path.length-1?'从头演练 ↻':'下一步　→')+'</button></div>'
 }
 function detail(i){
  const r=research[i],m=r.meta
@@ -150,9 +150,9 @@ function detail(i){
 }
 function studio(){
  return page(head('评审工作台','队长换了，为什么还不能开局？沿着一份错误草稿，看看哪些步骤需要重做。')+
- '<section class="player" id="walk">'+walk()+'</section><p class="note">教学模拟，点选节点可跳转。仅重现流程，不发送数据。正常与异常路径根据试跑改编，补证环节为示例。　<a href="#room">亲自操作房间 ›</a></p>'+
+ '<section class="player" id="walk">'+walk()+'</section><p class="note">教学模拟，点选节点可跳转。仅重现流程，不发送数据。演示根据试跑改编。组队练习开始时 B 还没准备，这里假设三人都准备好了。　<a href="#room">亲自操作房间 ›</a></p>'+
  '<section class="findings"><h2>同一道题，谁答对了？</h2><p>本地 qwen3:4b 答对 3 项。远端单独复算与三套串联流程均答对 5 项。一次试验无法说明哪套模型更强。保留初稿，才能看清错误发生在哪一步。</p><a href="#C04">核对 12 条房间规则 ›</a></section>'+
- '<h2 id="projects">20 个工作流项目</h2><p class="note">2026.12.13　按本题业务适配 40、本地与远端协同 30、追踪恢复 20、维护许可 10 评估。分数为选型判断，星数仅破同分。流程图是建议接法。</p><div class="catalog"><div class="tools">'+arr(research,(r,j)=>'<button data-tool="'+j+'" aria-pressed="'+(j===selected)+'">'+String(j+1).padStart(2,'0')+'　'+r.meta[0].split('/')[1]+'</button>')+'</div><div id="proof" aria-live="polite">'+detail(selected)+'</div></div>')
+ '<h2 id="projects">20 个工作流项目</h2><p class="note">2026.12.13　按本题业务适配 40、本地与远端协同 30、追踪恢复 20、维护许可 10 评估。分数为选型判断，同分时参考星数。流程图是建议接法。</p><div class="catalog"><div class="tools">'+arr(research,(r,j)=>'<button data-tool="'+j+'" aria-pressed="'+(j===selected)+'">'+String(j+1).padStart(2,'0')+'　'+r.meta[0].split('/')[1]+'</button>')+'</div><div id="proof" aria-live="polite">'+detail(selected)+'</div></div>')
 }
 document.addEventListener('click',e=>{
  let b=e.target.closest('button,a')
