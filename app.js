@@ -55,9 +55,9 @@ function lesson(c){
  const block=(t,body)=>'<section class="lesson"><h2>'+t+'</h2>'+body+'</section>'
  const line=(k,t=k)=>'<h3>'+t+'</h3><p>'+d[k]+'</p>'
  return page(`<div class="reading"><a href="#courses">‹ 课程目录</a><div class="heading"><strong>${c.id}　·　${label(c)}　·　${c.min} 分钟</strong><h1>${c.title}</h1><p>${d.课程标题}</p></div>
+ ${trail(i)}
  <div class="intro"><b>本课交付　${c.output}</b><p>${d.学习目标}</p><small>预备知识　${d.前置知识.replace(/C\d\d/g,m=>link(cs[+m.slice(1)-1],m))}</small></div>
  ${block('从工作场景出发',line('真实工作场景','项目任务')+line('用户问题','设计难点')+line('核心概念'))}
- ${trail(i)}
  ${block('案例拆解',line('案例','教学案例')+line('错误案例','容易踩的坑')+'<h3>设计示例</h3><p>'+c.sample+'</p><h3>设计流程</h3><ol>'+arr(d.设计流程.split('→'),x=>'<li>'+x+'</li>')+'</ol>'+(lab?'<a class="pill" href="#'+lab[0]+'">进入'+lab[1]+'演练 →</a>':''))}
  ${lab?movie(lab[0]):''}
  ${i===4?'<details class="sheet"><summary>课前阅读 · 12 条房间规则</summary>'+library.rules+'</details>':''}
@@ -143,9 +143,10 @@ function render(){
 function search(){
  let q=$('dialog input').value.trim().toLowerCase()
  const workHits=q?research.filter(r=>[r.meta[0],r.flow,r.idea,'评审工作台'].join(' ').toLowerCase().includes(q)):[]
- const found=cs.filter(c=>JSON.stringify(c).toLowerCase().includes(q))
+ const found=cs.filter(c=>JSON.stringify([c,questions[c.i-1],clips[labs.find(l=>l[3]===c.i)?.[0]]]).toLowerCase().includes(q))
  const extra=[...refs,...repos].filter(r=>[r.title,r.by,r.q].join(' ').toLowerCase().includes(q))
- $('#results').innerHTML=(found.length?rows(found):'')+(q&&extra.length?sources(extra):'')+arr(workHits,r=>'<a class="row" href="#studio" data-index="'+research.indexOf(r)+'">'+r.meta[0]+' · '+r.flow+'</a>')||'<p>暂时没有找到，试试「组队」或「商城」。</p>'
+ const filmsHit=q&&('视频 短片 演示 录像 回放'.includes(q)||Object.values(clips).some(x=>x.join(' ').includes(q)))
+ $('#results').innerHTML=(filmsHit?'<a href="#films" class="row">看三段操作短片 ›</a>':'')+(found.length?rows(found):'')+(q&&extra.length?sources(extra):'')+arr(workHits,r=>'<a class="row" href="#studio" data-index="'+research.indexOf(r)+'">'+r.meta[0]+' · '+r.flow+'</a>')||'<p>暂时没有找到，试试「组队」或「商城」。</p>'
 }
 $('#find').onclick=()=>{modal.showModal();$('dialog input').value='';search();$('dialog input').focus()}
 $('dialog input').oninput=search

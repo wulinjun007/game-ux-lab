@@ -41,3 +41,15 @@
 .replay video{display:block;width:100%;height:auto;border-radius:16px;background:#f5f5f7}
 .replay details p{margin-top:12px}
 @media(max-width:760px){.cards{gap:34px}.pitch .watch{font-size:14px;margin-top:18px}.replay{font-size:14px}}
+.exercise{border-top:1px solid var(--line);padding:24px 0 32px}
+.exercise h2{font-size:clamp(20px,2vw,25px);margin:8px 0 20px}
+.exercise>div{display:flex;gap:12px}
+.exercise .reveal{flex:1;border:1px solid #cdd1d8;border-radius:14px;padding:16px;color:#242427;text-align:left;line-height:1.55}
+.exercise button:hover,.exercise button[aria-pressed=true]{border-color:var(--blue);color:#0055ae;background:#f2f8ff}
+#why:not(:empty){color:#78421e;border-left:3px solid #cc742a;padding-left:15px;margin:20px 0 0}
+#why[data-ok=true]{color:#145638;border-color:#268454}
+.answer{display:grid;grid-template-columns:repeat(5,1fr);min-width:49%;font-size:14px}
+.answer b{font-size:18px;width:100%;line-height:46px;margin-top:6px}
+@media(max-width:900px){.frame{display:block}.answer{margin-top:16px}}
+@media(max-width:600px){.exercise>div{display:grid}.answer{font-size:13px;display:block}.answer span{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:3px 0}.answer b{margin:0;line-height:26px;width:44px;font-size:15px}}
+
