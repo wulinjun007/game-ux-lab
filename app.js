@@ -21,9 +21,10 @@ function cards(){return '<div class="cards">'+arr(labs,([id,t,q,n,k],i)=>'<a cla
 function head(h,txt){return '<div class="heading"><h1>'+h+'</h1><p>'+txt+'</p></div>'}
 function page(x){return '<div class="wrap page">'+x+'</div>'}
 function group(t,url,cta){return '<div class="section"><h2>'+t+'</h2><a href="#'+url+'">'+cta+' ›</a></div>'}
-function home(){return `<div class="wrap hero"><div class="pitch"><strong>MOBA 交互设计课程</strong><h1>游戏 UX 实战</h1><p>用 20 个专题，拆解一款 5v5 游戏。<br>从大厅到团战，练习每一步设计决策。</p><div class="actions"><a class="pill" href="#courses">浏览全部课程</a><a href="#room"><span class="play">▶</span> 体验组队演练</a></div></div><img src="hero.webp" alt="蓝色透明游戏手柄与悬浮按键" fetchpriority="high" width="1774" height="887"></div>
-<section class="band"><div class="wrap">${group('交互实验室','lab','查看全部演练')}${cards()}<a class="preview" href="#studio"><span>本地起草　→　远端复核　→　人工验收</span><b>看一次评审如何从中断处继续　›</b></a></div></section>
-<div class="wrap block">${group('课程精选','courses','全部 20 个专题')}${rows([cs[0],cs[5],cs[8],cs[15],cs[18]])}</div>
+function home(){return `<div class="wrap hero"><div class="pitch"><strong>游戏 UX 实战　/　组队篇</strong><h1>队长走了，<br>谁能点开始？</h1><p>如果 A 退出房间，B 接任队长，<br>队友 C 的准备状态该保留吗？</p><div class="actions"><a href="#room" class="pill">进房间试试</a><a href="#courses">全部 20 节课　›</a></div></div>
+<figure class="roster"><img src="media/team.webp" alt="左侧为队长 A，中间是最早加入的队员 B，右侧为队员 C" fetchpriority="high" width="1536" height="1024"><figcaption><span>A　队长</span><span>B　队员</span><span>C　队员</span></figcaption></figure></div>
+<section class="band"><div class="wrap">${group('交互实验室','lab','查看全部演练')}${cards()}<a class="preview" href="#studio"><span>同一份房间规则，初稿漏看了两处。</span><b>看评审怎么改　›</b></a></div></section>
+<div class="wrap block">${group('从大厅到团战','courses','全部 20 个专题')}${rows([cs[0],cs[5],cs[8],cs[15],cs[18]])}</div>
 <section class="band"><div class="wrap">${group('全球资料库','resources','浏览 40 条资料')}${sources([refs[0],repos[3],refs[10]])}</div></section>`}
 function rows(items){return arr(items,c=>`<a class="row" href="#${c.id}"><b>${c.id}</b><div><h3>${c.title}</h3><p>${c.output}</p></div><small>${done(c)?'✓ 已完成':label(c)}　${c.min} 分钟</small><i>›</i></a>`)}
 function tabs(options,n){return '<div class="tabs">'+arr(options,(x,i)=>'<button aria-pressed="'+(i===n)+'" data-filter="'+i+'">'+x+'</button>')+'</div>'}

@@ -1,0 +1,12 @@
+.hero{gap:4%;padding:54px 0;min-height:0}
+.pitch{flex:1}
+.pitch h1{font-size:clamp(46px,4.55vw,68px);letter-spacing:-.045em}
+.pitch p{font-size:clamp(16px,1.35vw,20px)}
+.roster{width:55%;margin:0;overflow:hidden;position:relative;border-radius:24px}
+.hero .roster img{display:block;position:static;width:100%;height:auto;transform:none;margin:0;max-width:none}
+.roster figcaption{position:absolute;bottom:0;left:0;right:0;display:flex;padding:12% 0 4%;color:white;background:linear-gradient(transparent,#051224ca);font-size:17px;font-weight:600}
+.roster span{flex:1;text-align:center}
+@media(max-width:760px){
+.hero{padding:34px 0}.pitch h1{font-size:clamp(38px,10.7vw,58px)}.roster{margin:32px auto 0;width:min(100%,520px);border-radius:16px}.roster figcaption{font-size:14px}
+.pitch p{font-size:clamp(14px,4vw,17px)}.pitch .actions{font-size:14px;gap:14px}
+}
