@@ -489,7 +489,7 @@ const research=[
    2347
   ],
   "paths": [
-   "README.md",
+   "readme.md",
    "packages/desktop/src/common/chat/approval/index.ts",
    "resources/llm_newapi.png"
   ],
