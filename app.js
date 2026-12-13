@@ -4,7 +4,7 @@ const route=()=>location.hash.slice(1)||'home'
 const save=(k,v)=>{try{localStorage.setItem('gux.'+k,v)}catch{}}
 const get=k=>{try{return localStorage.getItem('gux.'+k)||''}catch{return ''}}
 const done=c=>get(c.id)==='done', count=()=>cs.filter(done).length
-const titleMap={studio:'评审工作台',home:'游戏 UX 实战',courses:'课程目录',lab:'交互实验室',resources:'全球资料库',templates:'交付模板'}
+const titleMap={films:'操作短片',studio:'评审工作台',home:'游戏 UX 实战',courses:'课程目录',lab:'交互实验室',resources:'全球资料库',templates:'交付模板'}
 const labs=[
  ['room','组队房间','掉线和主动离开，队长的身份会怎么变？',4,'组队与权限'],
  ['dot','红点提醒','看过了，为什么还有红点？',15,'提醒与聚合'],
@@ -13,17 +13,26 @@ const arrow='<span aria-hidden="true">↗</span>'
 const link=(c,t)=>'<a href="#'+c.id+'">'+(t||c.id+'　'+c.title)+'</a>'
 const label=c=>({L1:'基础',L2:'进阶',L3:'高阶'})[c.level]
 const arr=(a,f)=>a.map(f).join('')
-const pic=(i)=>'<div aria-hidden="true" class="pic p'+i+'">'+[
-'<div class="party"><b></b><b></b><b></b></div>',
-'<div class="bell"><svg viewBox="0 0 100 100"><path fill="white" d="M16 70 Q14 67 22 57 C30 47 18 20 44 16 A6 6 0 0 1 56 16 C82 20 70 47 78 57 Q86 67 84 70 Q82 76 74 76 H26 Q18 76 16 70 M39 81 A11 11 0 0 0 61 81"/></svg><i>2</i></div>',
-'<div class="wallet"><i></i><b></b></div>'][i]+'</div>'
-function cards(){return '<div class="cards">'+arr(labs,([id,t,q,n,k],i)=>'<a class="labcard" href="#'+id+'"><small>'+cs[n-1].id+'　'+k+'</small><h3>'+t+arrow+'</h3><p>'+q+'</p>'+pic(i)+'</a>')+'</div>'}
+const clips={
+ room:['队长走了，谁能点开始？',18,'A 主动退出。B 接任队长，B 和 C 都回到未准备。两人重新准备后，B 发起匹配。服务器接受后才进入匹配。'],
+ dot:['为什么还剩一个红点？',12,'起初有两个提醒。阅读公告后还剩一个。打开登录奖励，数字不变。领取成功后数字消失。'],
+ pay:['钱扣了，物品呢？',15,'模拟购买后请求超时。查询原订单，确认付款后等待发货。只有背包收到物品，购买才完成。']
+}
+function movie(id){
+ const [title,seconds,script]=clips[id]
+ return `<figure class="replay"><figcaption><h2>${title}</h2><small>${seconds} 秒 · 无声演示</small></figcaption>
+ <video playsinline controls preload="none" width="1600" height="1000" src="media/${id}.mp4" poster="media/${id}.webp" aria-label="${title}" aria-describedby="text-${id}"></video>
+ <details><summary>看文字步骤</summary><p id="text-${id}">${script}</p></details>
+ <a href="media/${id}.mp4" download>下载短片 ↓</a></figure>`
+}
+function cards(){return '<div class="cards">'+arr(labs,([id,t,q,n,k])=>`<a class="labcard" href="#${id}"><img src="media/${id}.webp" width="1120" height="700" alt=""><small>${cs[n-1].id}　·　${k}</small><h3>${t} ${arrow}</h3><p>${q}</p></a>`)+'</div>'}
+function films(){return page('<div class="reading">'+head('看一遍，再动手','三段短片都录自交互实验室。金色边框标出下一次操作。')+arr(labs,([id,t,,n])=>movie(id)+'<div class="section"><a class="pill" href="#'+id+'">试试'+t+'</a>'+link(cs[n-1],'读配套案例 ›')+'</div>')+'</div>')}
 function head(h,txt){return '<div class="heading"><h1>'+h+'</h1><p>'+txt+'</p></div>'}
 function page(x){return '<div class="wrap page">'+x+'</div>'}
 function group(t,url,cta){return '<div class="section"><h2>'+t+'</h2><a href="#'+url+'">'+cta+' ›</a></div>'}
-function home(){return `<div class="wrap hero"><div class="pitch"><strong>游戏 UX 实战　/　组队篇</strong><h1>队长走了，<br>谁能点开始？</h1><p>如果 A 退出房间，B 接任队长，<br>队友 C 的准备状态该保留吗？</p><div class="actions"><a href="#room" class="pill">进房间试试</a><a href="#courses">全部 20 节课　›</a></div></div>
+function home(){return `<div class="wrap hero"><div class="pitch"><strong>游戏 UX 实战　/　组队篇</strong><h1>队长走了，<br>谁能点开始？</h1><p>如果 A 退出房间，B 接任队长，<br>队友 C 的准备状态该保留吗？</p><div class="actions"><a href="#room" class="pill">进房间试试</a><a href="#courses">全部 20 节课　›</a></div><a class="watch" href="#films"><span class="play">▶</span> 看 18 秒组队演示</a></div>
 <figure class="roster"><img src="media/team.webp" alt="左侧为队长 A，中间是最早加入的队员 B，右侧为队员 C" fetchpriority="high" width="1536" height="1024"><figcaption><span>A　队长</span><span>B　队员</span><span>C　队员</span></figcaption></figure></div>
-<section class="band"><div class="wrap">${group('交互实验室','lab','查看全部演练')}${cards()}<a class="preview" href="#studio"><span>同一份房间规则，初稿漏看了两处。</span><b>看评审怎么改　›</b></a></div></section>
+<section class="band"><div class="wrap">${group('交互实验室','films','看三段短片')}${cards()}<a class="preview" href="#studio"><span>同一份房间规则，初稿漏看了两处。</span><b>看评审怎么改　›</b></a></div></section>
 <div class="wrap block">${group('从大厅到团战','courses','全部 20 个专题')}${rows([cs[0],cs[5],cs[8],cs[15],cs[18]])}</div>
 <section class="band"><div class="wrap">${group('全球资料库','resources','浏览 40 条资料')}${sources([refs[0],repos[3],refs[10]])}</div></section>`}
 function rows(items){return arr(items,c=>`<a class="row" href="#${c.id}"><b>${c.id}</b><div><h3>${c.title}</h3><p>${c.output}</p></div><small>${done(c)?'✓ 已完成':label(c)}　${c.min} 分钟</small><i>›</i></a>`)}
@@ -50,6 +59,7 @@ function lesson(c){
  ${block('从工作场景出发',line('真实工作场景','项目任务')+line('用户问题','设计难点')+line('核心概念'))}
  ${trail(i)}
  ${block('案例拆解',line('案例','教学案例')+line('错误案例','容易踩的坑')+'<h3>设计示例</h3><p>'+c.sample+'</p><h3>设计流程</h3><ol>'+arr(d.设计流程.split('→'),x=>'<li>'+x+'</li>')+'</ol>'+(lab?'<a class="pill" href="#'+lab[0]+'">进入'+lab[1]+'演练 →</a>':''))}
+ ${lab?movie(lab[0]):''}
  ${i===4?'<details class="sheet"><summary>课前阅读 · 12 条房间规则</summary>'+library.rules+'</details>':''}
  ${block('动手练习',line('练习')+line('作业')+template(c)+line('评分标准','评分标准 · 100 分')+'<p class="note">按每项权重的 0%、40%、70%、100% 计分，分别对应缺失、局部说明、主流程可执行、边界完整。关键缺陷使总分最高为 59 分，70 分达标。</p>')}
  ${block('交付前自查',arr(checks,(s,j)=>'<label><input type="checkbox" data-key="'+c.id+j+'" '+(get(c.id+j)?'checked':'')+'>'+s.replace(/[；。]/g,'')+'</label>')+line('课后任务'))}
@@ -123,9 +133,9 @@ function render(){
  if(c)save('last',id)
  resume()
  if(isLab)reset()
- main.innerHTML=c?lesson(c):isLab?sim(id):id==='studio'?studio():id==='courses'?directory():id==='lab'?page(head('交互实验室','模拟一次设计评审。尝试不同操作，观察每条规则如何影响下一步。')+cards()):id==='resources'?resources():id==='templates'?templates():home()
+ main.innerHTML=c?lesson(c):isLab?sim(id):id==='films'?films():id==='studio'?studio():id==='courses'?directory():id==='lab'?page(head('交互实验室','模拟一次设计评审。尝试不同操作，观察每条规则如何影响下一步。')+cards()+'<a class=watch href=#films>看三段操作短片 ›</a>'):id==='resources'?resources():id==='templates'?templates():home()
  document.title=(c?.title||titleMap[id]||labs.find(l=>l[0]===id)?.[1]||'游戏 UX 实战')+' · Game UX Lab'
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(c?'courses':isLab?'lab':id)))
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(c?'courses':isLab||id==='films'?'lab':id)))
  main.querySelectorAll('a[href^="https"]').forEach(a=>{a.target='_blank';a.rel='noopener'})
  main.focus({preventScroll:true})
  window.scrollTo(0,0)
@@ -163,3 +173,7 @@ document.addEventListener('click',e=>{
 })
 window.onhashchange=render
 render()
+
+document.addEventListener('play',e=>{
+ if(e.target.tagName==='VIDEO')document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()})
+},true)

@@ -30,3 +30,14 @@
 .eventline{padding:14px 0;margin:0;border-bottom:1px solid #59657d;justify-content:space-between}
 .eventline b{color:#ffcb96;font-weight:500}
 @media(max-width:540px){.demo .team b,.order div,.order small{font-size:14px}.demo .team small{font-size:12px}.demo .team b{white-space:nowrap;word-spacing:0}.demo .choices button{font-size:14px;padding:9px 11px}.face{aspect-ratio:.88}}
+.watch{display:inline-block;margin-top:22px;font-size:16px}
+.labcard,.labcard:nth-child(n){display:block;background:transparent;color:inherit;padding:0;min-height:0;border-radius:0}
+.labcard img{display:block;width:100%;height:auto;border-radius:16px;margin-bottom:16px;transition:transform .2s}
+.labcard:hover img{transform:translateY(-3px)}.labcard:hover h3,.labcard span{color:var(--blue)}
+.labcard h3{margin:4px 0;font-size:23px}.labcard span{font-size:18px}.preview{border-top:1px solid var(--line);padding-top:24px}
+.replay{margin:34px 0 24px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:14px}
+.replay figcaption,.replay video{grid-column:1/-1}
+.replay h2{font-size:clamp(22px,2.4vw,30px);margin-bottom:6px}
+.replay video{display:block;width:100%;height:auto;border-radius:16px;background:#f5f5f7}
+.replay details p{margin-top:12px}
+@media(max-width:760px){.cards{gap:34px}.pitch .watch{font-size:14px;margin-top:18px}.replay{font-size:14px}}
