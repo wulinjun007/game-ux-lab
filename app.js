@@ -6,7 +6,7 @@ const get=k=>{try{return localStorage.getItem('gux.'+k)||''}catch{return ''}}
 const done=c=>get(c.id)==='done', count=()=>cs.filter(done).length
 const titleMap={studio:'评审工作台',home:'游戏 UX 实战',courses:'课程目录',lab:'交互实验室',resources:'全球资料库',templates:'交付模板'}
 const labs=[
- ['room','组队房间','队长掉线，谁能开始？',4,'组队与权限'],
+ ['room','组队房间','掉线和主动离开，队长的身份会怎么变？',4,'组队与权限'],
  ['dot','红点提醒','看过了，为什么还有红点？',15,'提醒与聚合'],
  ['pay','商城支付','请求超时，还要再付一次吗？',8,'交易与恢复']]
 const arrow='<span aria-hidden="true">↗</span>'
@@ -57,6 +57,11 @@ function lesson(c){
  ${block('延伸阅读',sources([...refs,...repos].filter(r=>r.c.includes(i)).slice(0,3))+'<button data-refs="'+i+'">查看本课全部资料 ›</button>')}
  <div class="section"><button id="finish" class="pill">${done(c)?'✓ 已完成 · 撤销':'标记已完成'}</button>${i<20?link(cs[i],'下一课 '+cs[i].id+' ›'):'<a href="#courses">返回目录 ›</a>'}</div></div>`)
 }
+function face(x){return '<span aria-hidden="true" class="face who'+x+'"></span>'}
+function receipt(p){
+ const phase=({edit:0,pending:1,sync:1,paid:2,match:3,fail:0})[p]
+ return '<div class="order">'+arr(['提交订单','确认付款','发放物品'],(title,i)=>'<div><b>'+(phase>i?'✓':i+1)+'</b>'+title+'<small>'+(phase>i?'已完成':i===phase?(p==='sync'?'查询中':p==='fail'?'未扣款':p==='edit'?'待提交':'处理中'):'等待中')+'</small></div>')+'</div>'
+}
 let state
 function reset(){state={team:['A','B','C'],ready:['A','C'],phase:'edit',log:[],news:true,gift:true}}
 function button(key,txt,off=false){return '<button data-event="'+key+'" '+(off?'disabled':'')+'>'+txt+'</button>'}
@@ -64,18 +69,23 @@ function sim(id){
  let l=labs.find(x=>x[0]===id),s=state,p=s.phase,k=s.team[0],full=s.team.every(x=>s.ready.includes(x))
  let view='',actions='',reason=''
  if(id==='room'){
-  view='<div class="team">'+arr(s.team,x=>'<div><b>'+x+'</b>'+(x===k?'队长':'队员')+'<small>'+(p==='lost'&&k===x?'已断线':s.ready.includes(x)?'已准备':'未准备')+'</small></div>')+'</div>'
+  view='<div class="team">'+arr(s.team,x=>{
+   const off=p==='lost'&&x===k
+   return '<div class="'+(off?'offline':'')+'">'+face(x)+'<b>'+x+'　'+(x===k?'队长':'队员')+'</b><small>'+(off?'已断线':s.ready.includes(x)?'✓ 已准备':'未准备')+'</small></div>'
+  })+'</div>'
   reason=({edit:full?'所有成员已准备，队长可以开始匹配。':'等待 '+s.team.filter(x=>!s.ready.includes(x)).join('、')+' 准备。房间允许 1 至 5 人开始。',lost:'保留队长席位 10 秒。选择一种后续情况，模拟时间推进。',pending:'已发出请求，等待服务器确认。',sync:'正在查询原请求。结果明确前暂停重复操作。',closed:'无人在线，房间解散。',match:'已进入匹配，房间交互结束。'})[p]
+  if(p==='edit'&&!s.log.length) reason+=' 试试让队长主动离开，留意 C 的状态。'
+  if(p==='edit'&&s.lastAction==='leave') reason=k+' 接任队长。队伍成员变了，'+s.team.join('、')+' 都要重新准备。'
   if(p==='edit') actions=arr(s.team,x=>button(x,x+(s.ready.includes(x)?' 取消准备':' 准备')))+button('start',k+' 开始匹配',!full)+button('lost','模拟队长掉线')+button('leave','队长主动离开')
   if(p==='lost')actions=button('back','第 6 秒重连')+button('leave','10 秒后仍离线')
   if(p==='pending'||p==='sync')actions=button('match','服务器接受')+button('reject','服务器拒绝')+(p==='pending'?button('sync','5 秒无响应'):'')
  }else if(id==='dot'){
   let n=Number(s.news)+Number(s.gift)
-  view='<h2>活动中心 '+(n?'<em>'+n+'</em>':'')+'</h2><p>赛季公告　'+(s.news?'● 未读':'已读')+'</p><p>登录奖励　'+(s.gift?'● 待领取':'已领取')+'</p>'
-  reason=n?'父入口汇总有效提醒。打开页面后，还有哪些操作没完成？':'两种提醒都已清除，父入口数字消失。'
+  view='<h2>活动中心 '+(n?'<em>'+n+'</em>':'')+'</h2><div class="eventline">赛季公告<b>'+(s.news?'● 未读':'已读')+'</b></div><div class="eventline">登录奖励<b>'+(s.gift?'● 待领取':'已领取')+'</b></div>'
+  reason=n?(s.gift?'公告读完就清除提醒。奖励呢？试试只看一眼，先别领。':'奖励已经领取。还有一条公告没读。'):'公告已读，奖励已领。活动中心的数字消失了。'
   actions=button('news','查看公告',!s.news)+button('look','查看奖励',!s.gift)+button('gift','领取奖励',!s.gift)
  }else{
-  view='<h2>星海涂装</h2><p>教学订单 001 · 纯模拟</p>'
+  view='<h2>星海涂装</h2><p>教学订单 001 · 不会扣款</p>'+receipt(p)
   reason=({edit:'模拟一次购买，观察订单和库存如何分别更新。',pending:'付款已提交，尚未收到确认。',sync:'订单结果未知。查询原订单后才能继续。',paid:'付款已确认，物品发放中。',match:'物品已到账，可在背包查看。',fail:'已确认未扣款，可以重新提交。'})[p]
   actions=({edit:button('pending','模拟购买'),pending:button('sync','响应超时')+button('paid','确认已付款'),sync:button('paid','查询结果 · 已付款')+button('fail','查询结果 · 未扣款'),paid:button('match','确认发货'),fail:button('pending','重新提交')})[p]||''
  }
@@ -89,11 +99,12 @@ function act(b){
   if(s.team.includes(k))s.ready=s.ready.includes(k)?s.ready.filter(x=>x!==k):s.ready.concat(k)
   else if(k==='lost'){s.ready=s.ready.filter(x=>x!==s.team[0]);s.phase='lost';m='暂停开始，清除 '+s.team[0]+' 的准备'}
   else if(k==='back'){s.phase='edit';m=s.team[0]+' 保留队长身份，需要重新准备'}
-  else if(k==='leave'){s.team.shift();s.ready=[];s.phase=s.team.length?'edit':'closed';m=s.team.length?s.team[0]+' 接任，成员变化使全员需要重新准备':'房间解散'}
+  else if(k==='leave'){s.team.shift();s.ready=[];s.phase=s.team.length?'edit':'closed';m=s.team.length?s.team[0]+' 接任，队伍变了，请全员重新准备':'房间解散'}
   else if(k==='news'||k==='gift')s[k]=false
   else if(k==='look')m='奖励依然可领，保留提醒'
   else if(k==='reject'){s.phase='edit';m='服务器繁忙，已同步到可编辑房间'}
   else s.phase=k==='start'?'pending':k
+  s.lastAction=k
   s.log.push(b.textContent+(m?'　'+m:'')+(route()==='room'?' ｜ 队长 '+(s.team[0]||'无')+' · 已准备 '+(s.ready.join('、')||'无')+' · '+phaseNames[s.phase]:''))
  }
  main.innerHTML=sim(route())

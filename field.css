@@ -10,3 +10,23 @@
 .hero{padding:34px 0}.pitch h1{font-size:clamp(38px,10.7vw,58px)}.roster{margin:32px auto 0;width:min(100%,520px);border-radius:16px}.roster figcaption{font-size:14px}
 .pitch p{font-size:clamp(14px,4vw,17px)}.pitch .actions{font-size:14px;gap:14px}
 }
+.demo{background:#132039;padding:clamp(18px,3vw,34px)}
+.demo .team div{padding:0 0 12px;background:#243451;border-radius:14px;overflow:hidden;max-width:50%}
+.demo .team b,.order div{font-size:17px}
+.demo .team small,.order small{color:#c6e6fe;font-size:15px;display:block}
+.face{display:block;background:url(media/team.webp) left 31% / 303% auto;aspect-ratio:1.38;margin-bottom:10px}
+.whoB{background-position:50% 31%}.whoC{background-position:100% 31%}
+.offline .face{filter:grayscale(1);opacity:.5}
+.demo .choices{gap:10px;margin-top:18px}
+.demo .choices button{min-height:44px;padding:9px 15px;border-radius:10px;font-weight:550}
+.demo .choices button:disabled{color:#cfdbec;background:#344661;opacity:1}
+.demo .choices button[data-event=start]:enabled,.demo .choices button[data-event=match]{background:#87d6ff;color:#08233e}
+.demo .choices button[data-event=leave],.demo .choices button[data-event=lost]{color:#fff;background:#ffffff14;border:1px solid #768294}
+.demo .choices button:is([data-event=leave],[data-event=lost]):hover{background:#3e5175}
+.order,.eventline{display:flex;text-align:center;margin:22px 0}
+.order div{flex:1;position:relative}
+.order div+div:before{content:'';position:absolute;left:-50%;top:18px;width:100%;height:1px;background:#849bb8}
+.order b{display:block;position:relative;z-index:1;border-radius:100%;margin:0 auto 8px;background:#ceedff;color:#0a2542;width:36px;line-height:36px}
+.eventline{padding:14px 0;margin:0;border-bottom:1px solid #59657d;justify-content:space-between}
+.eventline b{color:#ffcb96;font-weight:500}
+@media(max-width:540px){.demo .team b,.order div,.order small{font-size:14px}.demo .team small{font-size:12px}.demo .team b{white-space:nowrap;word-spacing:0}.demo .choices button{font-size:14px;padding:9px 11px}.face{aspect-ratio:.88}}
