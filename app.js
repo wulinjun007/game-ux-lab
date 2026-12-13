@@ -4,7 +4,7 @@ const route=()=>location.hash.slice(1)||'home'
 const save=(k,v)=>{try{localStorage.setItem('gux.'+k,v)}catch{}}
 const get=k=>{try{return localStorage.getItem('gux.'+k)||''}catch{return ''}}
 const done=c=>get(c.id)==='done', count=()=>cs.filter(done).length
-const titleMap={home:'游戏 UX 实战',courses:'课程目录',lab:'交互实验室',resources:'全球资料库',templates:'交付模板'}
+const titleMap={studio:'评审工作台',home:'游戏 UX 实战',courses:'课程目录',lab:'交互实验室',resources:'全球资料库',templates:'交付模板'}
 const labs=[
  ['room','组队房间','队长掉线，谁能开始？',4,'组队与权限'],
  ['dot','红点提醒','看过了，为什么还有红点？',15,'提醒与聚合'],
@@ -22,7 +22,7 @@ function head(h,txt){return '<div class="heading"><h1>'+h+'</h1><p>'+txt+'</p></
 function page(x){return '<div class="wrap page">'+x+'</div>'}
 function group(t,url,cta){return '<div class="section"><h2>'+t+'</h2><a href="#'+url+'">'+cta+' ›</a></div>'}
 function home(){return `<div class="wrap hero"><div class="pitch"><strong>MOBA 交互设计课程</strong><h1>游戏 UX 实战</h1><p>用 20 个专题，拆解一款 5v5 游戏。<br>从大厅到团战，练习每一步设计决策。</p><div class="actions"><a class="pill" href="#courses">浏览全部课程</a><a href="#room"><span class="play">▶</span> 体验组队演练</a></div></div><img src="hero.webp" alt="蓝色透明游戏手柄与悬浮按键" fetchpriority="high" width="1774" height="887"></div>
-<section class="band"><div class="wrap">${group('交互实验室','lab','查看全部演练')}${cards()}</div></section>
+<section class="band"><div class="wrap">${group('交互实验室','lab','查看全部演练')}${cards()}<a class="preview" href="#studio"><span>本地起草　→　远端复核　→　人工验收</span><b>看一次评审如何从中断处继续　›</b></a></div></section>
 <div class="wrap block">${group('课程精选','courses','全部 20 个专题')}${rows([cs[0],cs[5],cs[8],cs[15],cs[18]])}</div>
 <section class="band"><div class="wrap">${group('全球资料库','resources','浏览 40 条资料')}${sources([refs[0],repos[3],refs[10]])}</div></section>`}
 function rows(items){return arr(items,c=>`<a class="row" href="#${c.id}"><b>${c.id}</b><div><h3>${c.title}</h3><p>${c.output}</p></div><small>${done(c)?'✓ 已完成':label(c)}　${c.min} 分钟</small><i>›</i></a>`)}
@@ -47,6 +47,7 @@ function lesson(c){
  return page(`<div class="reading"><a href="#courses">‹ 课程目录</a><div class="heading"><strong>${c.id}　·　${label(c)}　·　${c.min} 分钟</strong><h1>${c.title}</h1><p>${d.课程标题}</p></div>
  <div class="intro"><b>本课交付　${c.output}</b><p>${d.学习目标}</p><small>预备知识　${d.前置知识.replace(/C\d\d/g,m=>link(cs[+m.slice(1)-1],m))}</small></div>
  ${block('从工作场景出发',line('真实工作场景','项目任务')+line('用户问题','设计难点')+line('核心概念'))}
+ ${trail(i)}
  ${block('案例拆解',line('案例','教学案例')+line('错误案例','容易踩的坑')+'<h3>设计示例</h3><p>'+c.sample+'</p><h3>设计流程</h3><ol>'+arr(d.设计流程.split('→'),x=>'<li>'+x+'</li>')+'</ol>'+(lab?'<a class="pill" href="#'+lab[0]+'">进入'+lab[1]+'演练 →</a>':''))}
  ${i===4?'<details class="sheet"><summary>课前阅读 · 12 条房间规则</summary>'+library.rules+'</details>':''}
  ${block('动手练习',line('练习')+line('作业')+template(c)+line('评分标准','评分标准 · 100 分')+'<p class="note">按每项权重的 0%、40%、70%、100% 计分，分别对应缺失、局部说明、主流程可执行、边界完整。关键缺陷使总分最高为 59 分，70 分达标。</p>')}
@@ -63,8 +64,8 @@ function sim(id){
  let view='',actions='',reason=''
  if(id==='room'){
   view='<div class="team">'+arr(s.team,x=>'<div><b>'+x+'</b>'+(x===k?'队长':'队员')+'<small>'+(p==='lost'&&k===x?'已断线':s.ready.includes(x)?'已准备':'未准备')+'</small></div>')+'</div>'
-  reason=({edit:full?'所有成员已准备，队长可以开始匹配。':'等待 '+s.team.filter(x=>!s.ready.includes(x)).join('、')+' 准备。房间允许 1 至 5 人开始。',lost:'保留队长席位 10 秒。选择一种后续情况，模拟时间推进。',pending:'已发出请求，等待服务器确认。',sync:'正在查询原请求。结果明确前暂停重复操作。',match:'已进入匹配，房间交互结束。'})[p]
-  if(p==='edit') actions=arr(s.team,x=>button(x,x+(s.ready.includes(x)?' 取消准备':' 准备')))+button('start',k+' 开始匹配',!full)+(k==='A'?button('lost','模拟队长掉线')+button('leave','队长主动离开'):'')
+  reason=({edit:full?'所有成员已准备，队长可以开始匹配。':'等待 '+s.team.filter(x=>!s.ready.includes(x)).join('、')+' 准备。房间允许 1 至 5 人开始。',lost:'保留队长席位 10 秒。选择一种后续情况，模拟时间推进。',pending:'已发出请求，等待服务器确认。',sync:'正在查询原请求。结果明确前暂停重复操作。',closed:'无人在线，房间解散。',match:'已进入匹配，房间交互结束。'})[p]
+  if(p==='edit') actions=arr(s.team,x=>button(x,x+(s.ready.includes(x)?' 取消准备':' 准备')))+button('start',k+' 开始匹配',!full)+button('lost','模拟队长掉线')+button('leave','队长主动离开')
   if(p==='lost')actions=button('back','第 6 秒重连')+button('leave','10 秒后仍离线')
   if(p==='pending'||p==='sync')actions=button('match','服务器接受')+button('reject','服务器拒绝')+(p==='pending'?button('sync','5 秒无响应'):'')
  }else if(id==='dot'){
@@ -77,7 +78,7 @@ function sim(id){
   reason=({edit:'模拟一次购买，观察订单和库存如何分别更新。',pending:'付款已提交，尚未收到确认。',sync:'订单结果未知。查询原订单后才能继续。',paid:'付款已确认，物品发放中。',match:'物品已到账，可在背包查看。',fail:'已确认未扣款，可以重新提交。'})[p]
   actions=({edit:button('pending','模拟购买'),pending:button('sync','响应超时')+button('paid','确认已付款'),sync:button('paid','查询结果 · 已付款')+button('fail','查询结果 · 未扣款'),paid:button('match','确认发货'),fail:button('pending','重新提交')})[p]||''
  }
- return page('<div class="reading"><a href="#lab">‹ 交互实验室</a>'+head(l[1],l[2])+'<div class="demo">'+view+'<p role="status">'+reason+'</p><div class="choices">'+actions+'</div></div><div class="section"><h3>操作记录</h3>'+button('reset','重新演练 ↻')+'</div><ol class="log">'+(arr(s.log,x=>'<li>'+x+'</li>')||'选择一个操作，查看规则如何改变界面。')+'</ol>'+link(cs[l[3]-1],'阅读配套专题 · '+l[4]+' ›')+'</div>')
+ return page('<div class="reading"><a href="#lab">‹ 交互实验室</a>'+head(l[1],l[2])+'<div class="demo">'+view+'<p role="status">'+reason+'</p><div class="choices">'+actions+'</div></div><div class="section"><h3>操作记录</h3>'+button('reset','重新演练 ↻')+'</div><ol class="log">'+(arr(s.log,x=>'<li>'+x+'</li>')||'选择一个操作，查看规则如何改变界面。')+'</ol>'+(s.log.length?'<div class=export><button id=export>下载演练记录 ↓</button>'+(id==='room'?'<a href=#studio>查看评审流程 ›</a>':'')+'</div>':'')+link(cs[l[3]-1],'阅读配套专题 · '+l[4]+' ›')+'</div>')
 }
 function act(b){
  const s=state,k=b.dataset.event
@@ -85,14 +86,14 @@ function act(b){
  else{
   let m=''
   if(s.team.includes(k))s.ready=s.ready.includes(k)?s.ready.filter(x=>x!==k):s.ready.concat(k)
-  else if(k==='lost'){s.ready=s.ready.filter(x=>x!=='A');s.phase='lost';m='暂停开始，清除 A 的准备'}
-  else if(k==='back'){s.phase='edit';m='A 保留队长身份，需要重新准备'}
-  else if(k==='leave'){s.team.shift();s.ready=[];s.phase='edit';m='B 接任，成员变化使全员需要重新准备'}
+  else if(k==='lost'){s.ready=s.ready.filter(x=>x!==s.team[0]);s.phase='lost';m='暂停开始，清除 '+s.team[0]+' 的准备'}
+  else if(k==='back'){s.phase='edit';m=s.team[0]+' 保留队长身份，需要重新准备'}
+  else if(k==='leave'){s.team.shift();s.ready=[];s.phase=s.team.length?'edit':'closed';m=s.team.length?s.team[0]+' 接任，成员变化使全员需要重新准备':'房间解散'}
   else if(k==='news'||k==='gift')s[k]=false
   else if(k==='look')m='奖励依然可领，保留提醒'
-  else if(k==='reject'){s.phase='edit';m='请求未通过，已同步到可编辑房间'}
+  else if(k==='reject'){s.phase='edit';m='服务器繁忙，已同步到可编辑房间'}
   else s.phase=k==='start'?'pending':k
-  s.log.push(b.textContent+(m?'　'+m:''))
+  s.log.push(b.textContent+(m?'　'+m:'')+(route()==='room'?' ｜ 队长 '+(s.team[0]||'无')+' · 已准备 '+(s.ready.join('、')||'无')+' · '+phaseNames[s.phase]:''))
  }
  main.innerHTML=sim(route())
  main.querySelector('.choices button:not(:disabled),[data-event=reset]')?.focus({preventScroll:true})
@@ -110,7 +111,7 @@ function render(){
  if(c)save('last',id)
  resume()
  if(isLab)reset()
- main.innerHTML=c?lesson(c):isLab?sim(id):id==='courses'?directory():id==='lab'?page(head('交互实验室','模拟一次设计评审。尝试不同操作，观察每条规则如何影响下一步。')+cards()):id==='resources'?resources():id==='templates'?templates():home()
+ main.innerHTML=c?lesson(c):isLab?sim(id):id==='studio'?studio():id==='courses'?directory():id==='lab'?page(head('交互实验室','模拟一次设计评审。尝试不同操作，观察每条规则如何影响下一步。')+cards()):id==='resources'?resources():id==='templates'?templates():home()
  document.title=(c?.title||titleMap[id]||labs.find(l=>l[0]===id)?.[1]||'游戏 UX 实战')+' · Game UX Lab'
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(c?'courses':isLab?'lab':id)))
  main.querySelectorAll('a[href^="https"]').forEach(a=>{a.target='_blank';a.rel='noopener'})
@@ -119,9 +120,10 @@ function render(){
 }
 function search(){
  let q=$('dialog input').value.trim().toLowerCase()
+ const workHits=q?research.filter(r=>[r.meta[0],r.flow,r.idea,'评审工作台'].join(' ').toLowerCase().includes(q)):[]
  const found=cs.filter(c=>JSON.stringify(c).toLowerCase().includes(q))
  const extra=[...refs,...repos].filter(r=>[r.title,r.by,r.q].join(' ').toLowerCase().includes(q))
- $('#results').innerHTML=(found.length?rows(found):'')+(q&&extra.length?sources(extra):'')||'<p>暂时没有找到，试试「组队」或「商城」。</p>'
+ $('#results').innerHTML=(found.length?rows(found):'')+(q&&extra.length?sources(extra):'')+arr(workHits,r=>'<a class="row" href="#studio" data-index="'+research.indexOf(r)+'">'+r.meta[0]+' · '+r.flow+'</a>')||'<p>暂时没有找到，试试「组队」或「商城」。</p>'
 }
 $('#find').onclick=()=>{modal.showModal();$('dialog input').value='';search();$('dialog input').focus()}
 $('dialog input').oninput=search

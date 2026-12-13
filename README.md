@@ -13,3 +13,9 @@
 ## 资料选择
 
 2026-12-13 查询 [GitHub game-ui 原榜](https://api.github.com/search/repositories?q=topic%3Agame-ui%20archived%3Afalse%20fork%3Afalse&sort=stars&order=desc&per_page=20)，匹配 313 项。按 Star 降序保留前 20 项，通过 README 判断适用范围，未执行第三方代码。星数会变化，关注度不能替代对可用性和教学效果的验证。另选 20 条跨地区设计与技术资料。站内每条资料均标有发布者、阅读问题与相关课程。
+
+## 评审工作台
+
+[打开分步演示](https://wulinjun007.github.io/game-ux-lab/#studio)。studio.js 维护题目和交互，research.js 记录 20 个工具的版本与依据。工具选型与上方的游戏界面项目为两组资料。流程展示的是教学样题的建议组合，无真实模型连接。组队演练默认 A、C 准备且 B 未准备，独立判断题则假设所有人已准备。离开页面前可以导出操作记录。
+
+2026-12-13 检索 topic:multi-agent、topic:workflow-engine、agent workflow human approval ollama、游戏 交互 测试用例 智能体，结合定向检索，按可复用环节人工筛选。选型分仅用于这道题。实测覆盖 LangGraph、Prefect、Workflows 的本地编排和模型调用。Prefect 事件服务报错，追踪未完全验证。远端单独完成也答对五项。未验证多人学习效果或真实生产恢复。
